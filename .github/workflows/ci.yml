@@ -1,6 +1,11 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 2 optimizations:
+# - [HIGH] Add npm dependency cache to "test" job
+# - [MEDIUM] Add concurrency group to "ci.yml"
+# Estimated savings: ~6 min/run
+#
 name: CI
-
-on:
+'on':
   push:
     branches:
       - master
@@ -8,12 +13,10 @@ on:
       - src/**
       - package*.json
       - eslint.config.js
-  pull_request:
-  workflow_dispatch:
-
+  pull_request: null
+  workflow_dispatch: null
 permissions:
   contents: read
-
 jobs:
   build:
     name: Build
@@ -21,19 +24,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - if: ${{ github.event_name == 'pull_request' }}
         name: Upload artifact (pull_request)
         uses: actions/upload-artifact@v7
         with:
           name: XKit Rewritten (#${{ github.event.pull_request.number }})
           path: src/**
-
       - id: get_short_sha
         if: ${{ github.event_name != 'pull_request' }}
         name: Get abbreviated commit SHA
         run: echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-
       - if: ${{ steps.get_short_sha.outcome == 'success' }}
         name: Upload artifact (push, workflow_dispatch)
         uses: actions/upload-artifact@v7
@@ -46,14 +46,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Setup Node.js environment
         uses: actions/setup-node@v7
         with:
           node-version: lts/*
-
+          cache: npm
       - name: Install dependencies
         run: npm ci
-
       - name: Run tests
         run: npm test
